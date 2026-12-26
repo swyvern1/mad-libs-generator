@@ -1,7 +1,7 @@
 (() => {
   const STORAGE_KEY = "plot-twist.seen-stories.v1";
   const STORAGE_LOCK = "plot-twist.story-reservation";
-  const VERSION = 1;
+  const VERSION = 2;
   const fields = ["adjective", "noun", "animal", "verb", "place", "food", "adverb", "exclamation"];
   const templates = window.STORY_TEMPLATES;
   const templateIds = new Set(templates.map((template) => template.id));
@@ -27,7 +27,7 @@
     if (saved === null) return new Set();
 
     const record = JSON.parse(saved);
-    if (record?.version !== VERSION || !Array.isArray(record.seen)) {
+    if (![VERSION, 1].includes(record?.version) || !Array.isArray(record.seen)) {
       throw new Error("The saved story history has an unsupported format.");
     }
 
@@ -39,6 +39,7 @@
       throw new Error("The saved story history is invalid.");
     }
 
+    if (record.version === 1) seen.delete(700);
     return seen;
   }
 

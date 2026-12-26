@@ -22,8 +22,8 @@ const sampleWords = {
   exclamation: "Well, that explains it!"
 };
 
-function createStorage() {
-  const values = new Map();
+function createStorage(initial = {}) {
+  const values = new Map(Object.entries(initial));
   return {
     getItem(key) {
       return values.has(key) ? values.get(key) : null;
@@ -109,6 +109,19 @@ test("builds 700 distinct, complete story templates", () => {
   assert.ok(stories.every((story) => story.includes(sampleWords.place)));
 });
 
+test("includes the original Most Unusual Day story with all eight prompts", () => {
+  const original = templates.find(({ title }) => title === "The Most Unusual Day");
+  assert.ok(original);
+
+  const story = original.render(sampleWords);
+  for (const word of Object.values(sampleWords)) {
+    assert.ok(story.includes(word), `story is missing the prompt value "${word}"`);
+  }
+  assert.equal(story.match(/moonwalk/g).length, 2);
+  assert.ok(story.includes("The locals gasped as it began to"));
+  assert.ok(story.includes("Nobody questioned it."));
+});
+
 test("escapes submitted words before rendering them as story markup", async () => {
   const storage = createStorage();
   const hostileWords = { ...sampleWords, adjective: '<img src=x onerror="alert(1)">' };
@@ -129,7 +142,7 @@ test("reserves distinct stories across tabs and keeps history after reload", asy
   await Promise.all([firstTab.submit(), secondTab.submit()]);
 
   const saved = JSON.parse(storage.getItem("plot-twist.seen-stories.v1"));
-  assert.equal(saved.version, 1);
+  assert.equal(saved.version, 2);
   assert.equal(saved.seen.length, 2);
   assert.notEqual(
     firstTab.elements.get("#story-title").textContent,
@@ -142,6 +155,22 @@ test("reserves distinct stories across tabs and keeps history after reload", asy
   assert.equal(afterReload.seen.length, 3);
   assert.ok(afterReload.seen.includes(saved.seen[0]));
   assert.ok(afterReload.seen.includes(saved.seen[1]));
+});
+
+test("migrates prior progress so the original story can replace slot 700", async () => {
+  const oldSeen = Array.from({ length: 700 }, (_, index) => index + 1);
+  const storage = createStorage({
+    "plot-twist.seen-stories.v1": JSON.stringify({ version: 1, seen: oldSeen })
+  });
+  const app = createApp(storage, createLocks());
+
+  assert.equal(app.elements.get("#read-count").textContent, "699");
+  await app.submit();
+
+  assert.equal(app.elements.get("#story-title").textContent, "The Most Unusual Day");
+  const saved = JSON.parse(storage.getItem("plot-twist.seen-stories.v1"));
+  assert.equal(saved.version, 2);
+  assert.equal(saved.seen.length, 700);
 });
 
 test("stops after all 700 stories instead of replaying the library", async () => {

@@ -41,6 +41,18 @@
     characters.forEach(([character, task]) => {
       missions.forEach(([mission, goal, ending]) => {
         const number = templates.length + 1;
+        if (number === 700) {
+          templates.push({
+            id: number,
+            number,
+            title: "The Most Unusual Day",
+            render(words) {
+              return `On a perfectly ordinary morning, a <span class="story-word">${words.adjective}</span> <span class="story-word">${words.noun}</span> rolled into town riding a <span class="story-word">${words.animal}</span>. The locals gasped as it began to <span class="story-word">${words.verb}</span> all the way to <span class="story-word">${words.place}</span>. There, the mayor offered it a mountain of <span class="story-word">${words.food}</span>. “<span class="story-word">${words.exclamation}</span>,” it cried, and <span class="story-word">${words.adverb}</span> declared itself the new mayor. Nobody questioned it. They were too busy learning to <span class="story-word">${words.verb}</span>.`;
+            }
+          });
+          return;
+        }
+
         templates.push({
           id: number,
           number,
