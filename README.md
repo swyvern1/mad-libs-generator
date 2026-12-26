@@ -1,10 +1,14 @@
 # Plot Twist — Mad Libs
 
-A small, responsive Mad Libs game. Fill in eight word prompts to create a one-of-a-kind story.
+A responsive Mad Libs game with 700 distinct story templates. Enter eight words to generate a story and explore the library without repeats.
 
 ## Run locally
 
-Open `index.html` in a browser, or serve this folder with any static web server.
+Serve this folder from localhost (for example, `python -m http.server 8000`) and open `http://localhost:8000`. The browser's Web Locks API is used to reserve stories safely across tabs.
+
+## No-repeat history
+
+Read story IDs are saved in this browser's local storage before a story is shown. The library won't repeat a saved story and stops after all 700 have been read. Progress is local to this browser profile; clearing this site's data removes that history.
 
 ## Publish with GitHub Pages
 
