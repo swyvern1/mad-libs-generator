@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fa">
+  <meta name="description" content="Make an unexpected story with your own words in this quick, free Mad Libs game.">
+  <title>Plot Twist — Mad Libs</title>
+  <style>
+    @font-face {
+      font-family: "Mona Sans";
+      src: url("./fonts/MonaSans.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 200 900;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: light;
+      --ink: #171923;
+      --muted: #687083;
+      --paper: #fff;
+      --canvas: #f4f6fa;
+      --purple: #5546e8;
+      --purple-dark: #4335c4;
+      --line: #e5e8ef;
+      font-family: "Mona Sans", sans-serif;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 56px 20px;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+
+    .page {
+      width: min(100%, 760px);
+      margin: 0 auto;
+    }
+
+    .brand {
+      margin: 0 0 12px;
+      color: var(--purple);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 8vw, 4.6rem);
+      font-weight: 750;
+      letter-spacing: -.065em;
+      line-height: .98;
+      text-align: center;
+    }
+
+    h1 span { color: var(--purple); }
+
+    .intro {
+      margin: 16px auto 30px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--paper);
+      box-shadow: 0 16px 44px #252d4210, 0 2px 7px #252d4208;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 21px 28px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .word-count {
+      color: var(--muted);
+      font-size: .85rem;
+      white-space: nowrap;
+    }
+
+    form { padding: 26px 28px 30px; }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 19px 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: .9rem;
+      font-weight: 650;
+    }
+
+    label span {
+      color: var(--muted);
+      font-size: .8rem;
+      font-weight: 500;
+    }
+
+    input {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    input::placeholder { color: #9299a8; }
+    input:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px #6745d31c;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    button {
+      min-height: 48px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 650;
+      transition: transform .15s, background .15s, box-shadow .15s;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:focus-visible { outline: 3px solid #ffb39f; outline-offset: 3px; }
+
+    .primary {
+      flex: 1;
+      color: white;
+      background: var(--purple);
+      box-shadow: 0 4px 10px #5546e833;
+    }
+
+    .primary:hover { background: var(--purple-dark); }
+    .secondary { color: var(--ink); background: #eef0f5; }
+    .secondary:hover { background: #e3e6ee; }
+
+    .story {
+      display: none;
+      margin-top: 22px;
+      padding: 25px 28px 27px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      animation: appear .25s ease-out;
+    }
+
+    .story.visible { display: block; }
+
+    .story h2 {
+      margin: 0 0 13px;
+      font-size: 1.2rem;
+    }
+
+    .story p {
+      margin: 0;
+      font-family: inherit;
+      font-size: 1.14rem;
+      line-height: 1.75;
+    }
+
+    .story-word {
+      padding: 1px 5px 2px;
+      border-radius: 5px;
+      background: #eceaff;
+      color: #3f35a8;
+      font-family: inherit;
+      font-size: .95em;
+      font-weight: 700;
+    }
+
+    .story-actions {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-top: 20px;
+    }
+
+    .copy { min-height: 40px; padding: 0 14px; font-size: .88rem; }
+    .copy-status { color: var(--muted); font-size: .83rem; }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 34px 14px; }
+      .card-header, form { padding-right: 20px; padding-left: 20px; }
+      .fields { grid-template-columns: 1fr; gap: 15px; }
+      .story { padding: 21px 20px; }
+      .intro { font-size: .97rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <p class="brand">Word game · Story builder</p>
+    <h1>Plot <span>Twist</span></h1>
+    <p class="intro">Add a few words. Get a story you didn’t see coming.<br>No two reads have to be the same.</p>
+
+    <section class="card" aria-labelledby="form-heading">
+      <div class="card-header">
+        <h2 id="form-heading">Your words, please</h2>
+        <span class="word-count">8 words to collect</span>
+      </div>
+      <form id="mad-libs-form">
+        <div class="fields">
+          <div>
+            <label for="adjective">An adjective <span>(describes something)</span></label>
+            <input id="adjective" name="adjective" placeholder="sparkly" required autocomplete="off">
+          </div>
+          <div>
+            <label for="noun">A noun <span>(a person, place, or thing)</span></label>
+            <input id="noun" name="noun" placeholder="pancake" required autocomplete="off">
+          </div>
+          <div>
+            <label for="animal">An animal</label>
+            <input id="animal" name="animal" placeholder="penguin" required autocomplete="off">
+          </div>
+          <div>
+            <label for="verb">A verb <span>(an action)</span></label>
+            <input id="verb" name="verb" placeholder="juggle" required autocomplete="off">
+          </div>
+          <div>
+            <label for="place">A place</label>
+            <input id="place" name="place" placeholder="the moon" required autocomplete="off">
+          </div>
+          <div>
+            <label for="food">A food</label>
+            <input id="food" name="food" placeholder="tacos" required autocomplete="off">
+          </div>
+          <div>
+            <label for="adverb">An adverb <span>(how something happens)</span></label>
+            <input id="adverb" name="adverb" placeholder="dramatically" required autocomplete="off">
+          </div>
+          <div>
+            <label for="exclamation">An exclamation</label>
+            <input id="exclamation" name="exclamation" placeholder="Great googly moogly!" required autocomplete="off">
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit">Make my story <span aria-hidden="true">→</span></button>
+          <button class="secondary" type="reset">Start over</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="story" id="story" aria-labelledby="story-title" aria-live="polite" tabindex="-1">
+      <h2 id="story-title">The most unusual day</h2>
+      <p id="story-text"></p>
+      <div class="story-actions">
+        <button class="secondary copy" id="copy-button" type="button">Copy story</button>
+        <span class="copy-status" id="copy-status" role="status"></span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.querySelector("#mad-libs-form");
+    const story = document.querySelector("#story");
+    const storyText = document.querySelector("#story-text");
+    const copyButton = document.querySelector("#copy-button");
+    const copyStatus = document.querySelector("#copy-status");
+    const fields = ["adjective", "noun", "animal", "verb", "place", "food", "adverb", "exclamation"];
+
+    const escapeHtml = (text) => text.replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[character]);
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const words = Object.fromEntries(fields.map((name) => {
+        const value = new FormData(form).get(name).trim();
+        return [name, escapeHtml(value)];
+      }));
+
+      storyText.innerHTML = `On a perfectly ordinary morning, a <span class="story-word">${words.adjective}</span> <span class="story-word">${words.noun}</span> rolled into town riding a <span class="story-word">${words.animal}</span>. The locals gasped as it began to <span class="story-word">${words.verb}</span> all the way to <span class="story-word">${words.place}</span>. There, the mayor offered it a mountain of <span class="story-word">${words.food}</span>. “<span class="story-word">${words.exclamation}</span>,” it cried, and <span class="story-word">${words.adverb}</span> declared itself the new mayor. Nobody questioned it. They were too busy learning to ${words.verb}.`;
+      story.classList.add("visible");
+      copyStatus.textContent = "";
+      story.focus();
+    });
+
+    form.addEventListener("reset", () => {
+      story.classList.remove("visible");
+      storyText.textContent = "";
+      copyStatus.textContent = "";
+    });
+
+    copyButton.addEventListener("click", async () => {
+      const plainStory = storyText.innerText;
+      try {
+        await navigator.clipboard.writeText(plainStory);
+        copyStatus.textContent = "Copied!";
+      } catch {
+        copyStatus.textContent = "Copy isn't available in this browser.";
+      }
+    });
+  </script>
+</body>
+</html>
